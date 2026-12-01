@@ -1,6 +1,27 @@
 {
-  "generated": "2026-11-24T09:30:40.041Z",
+  "generated": "2026-12-01T15:56:57.869Z",
   "entries": [
+    {
+      "commit": "ece88fe",
+      "date": "2026-11-24T09:31:16Z",
+      "message": "flattened and outlined nrfa icons for devex test",
+      "changes": [
+        {
+          "type": "modified",
+          "style": "colour",
+          "id": "station-nrfa-pooling",
+          "name": "Station Nrfa Pooling",
+          "category": "Hydro"
+        },
+        {
+          "type": "modified",
+          "style": "colour",
+          "id": "station-nrfa-qmed",
+          "name": "Station Nrfa Qmed",
+          "category": "Hydro"
+        }
+      ]
+    },
     {
       "commit": "1652134",
       "date": "2026-11-23T22:15:17Z",
