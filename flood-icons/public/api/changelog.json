@@ -1,6 +1,27 @@
 {
-  "generated": "2026-12-02T13:11:15.753Z",
+  "generated": "2026-12-02T13:30:17.870Z",
   "entries": [
+    {
+      "commit": "522f1c4",
+      "date": "2026-12-02T13:12:28Z",
+      "message": "updated Model icon",
+      "changes": [
+        {
+          "type": "modified",
+          "style": "product",
+          "id": "gov-sec",
+          "name": "Gov Sec",
+          "category": null
+        },
+        {
+          "type": "modified",
+          "style": "product",
+          "id": "model",
+          "name": "Model",
+          "category": null
+        }
+      ]
+    },
     {
       "commit": "69d83f9",
       "date": "2026-12-02T12:51:35Z",
