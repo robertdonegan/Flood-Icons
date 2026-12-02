@@ -9,11 +9,11 @@ import { applyGradient } from './gradient.js';
  * - width/height attributes set for the chosen size
  * - product icons: stroke repainted with the chosen brand gradient
  */
-export function resolveSvg(icon, { theme, tokens, stroke, size, gradient, direction }) {
+export function resolveSvg(icon, { theme, tokens, stroke, size, gradient, direction, animation, duration }) {
   let svg = icon.svg;
 
   if (icon.style === 'product' && gradient) {
-    svg = applyGradient(icon.source ?? icon.svg, gradient, { id: icon.id, direction });
+    svg = applyGradient(icon.source ?? icon.svg, gradient, { id: icon.id, direction, animation, duration });
   }
 
   svg = svg.replace(/var\((--fi-[\w-]+)(?:,\s*[^)]+)?\)/g, (m, name) => {
@@ -120,4 +120,11 @@ export async function exportIcons(icons, opts) {
 export async function copySvg(icon, opts) {
   const svg = resolveSvg(icon, opts);
   await navigator.clipboard.writeText(svg);
+}
+
+/** Download a product icon as a self-contained animated SVG (SMIL, runs in <img>). */
+export function downloadAnimatedSvg(icon, { animation, gradient, direction, theme, tokens, duration = 3 }) {
+  const dir = direction === 'path-reverse' ? direction : 'path';
+  const svg = resolveSvg(icon, { theme, tokens, gradient, direction: dir, animation, duration });
+  triggerDownload(new Blob([svg], { type: 'image/svg+xml' }), `${icon.id}-${animation}.svg`);
 }

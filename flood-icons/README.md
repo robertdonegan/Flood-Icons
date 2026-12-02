@@ -29,6 +29,8 @@ A third style, **product**, for category/product-level icons (think the Google C
 
 **Gradient lab** (gradient button in the top bar): lists every gradient by type — click to apply, tick “compare” to line several up — and shows every product icon in each on light and dark surfaces, with along-stroke (and reversed) or diagonal/horizontal/vertical direction. Picking a gradient applies it to the grid, detail panel and every export/copy. "Preview Figma SVGs…" lets you audition raw exports without adding them to the repo.
 
+**Animated SVG**: product icons can be exported as self-contained SMIL animations that travel along the stroke — *draw* (the stroke traces itself on, holds, fades, loops) and *flow* (the gradient colours cycle along the path). Use the "Animated SVG" buttons in the detail panel, or preview in the lab via the Animation control. They work in `<img>` but SMIL ignores `prefers-reduced-motion`.
+
 ## Deploying
 
 **GitHub Pages** — the included workflow (`.github/workflows/deploy.yml`) builds and deploys on every push to `main`. One-time setup: repo **Settings → Pages → Source → GitHub Actions**. The workflow sets `BASE_PATH=/flood-icons/` for a project site; delete that env var if you attach a custom domain (which serves from the root). GitHub Pages sends `Access-Control-Allow-Origin: *` on everything by default, so the API works cross-origin with no configuration.

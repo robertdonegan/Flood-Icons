@@ -36,7 +36,7 @@ function viewBoxOf(svg) {
 /** Remove a gradient previously added by applyGradient. */
 function stripGradient(svg) {
   return svg
-    .replace(new RegExp(`<defs data-${MARKER}="1">.*?</defs>`, 's'), '')
+    .replace(new RegExp(`<defs data-${MARKER}="1">.*?</defs>`, 'gs'), '')
     .replace(new RegExp(`url\\(#${MARKER}[^)]*\\)`, 'g'), 'currentColor');
 }
 
@@ -285,7 +285,10 @@ function parseAttrs(str) {
   return attrs;
 }
 
-function applyPathGradient(svg, gradient, { id, direction }) {
+function applyPathGradient(svg, gradient, { id, direction, animation = 'none', duration = 3 }) {
+  const dur = `${duration}s`;
+  const M = 120;
+  const flowKinds = new Set();
   const [, , vw, vh] = viewBoxOf(svg);
   const scale = Math.max(vw, vh);
   const gid = `${MARKER}-${String(id).replace(/[^\w-]+/g, '-')}`;
@@ -335,36 +338,66 @@ function applyPathGradient(svg, gradient, { id, direction }) {
         const total = sub.segs.reduce((n, s) => n + s.len, 0);
         if (total < 1e-6) continue;
         const loop = sub.closed || Math.hypot(sub.segs[0].p[0] - sub.segs.at(-1).p[6], sub.segs[0].p[1] - sub.segs.at(-1).p[7]) < 1e-3;
-        const bands = Math.max(6, Math.min(72, Math.round((total / scale) * 140)));
+        const bands = Math.max(6, Math.min(animation === 'flow' ? 120 : 72, Math.round((total / scale) * 140)));
         const width = total / bands;
-        for (let k = 0; k < bands; k++) {
-          let t = (k + 0.5) / bands;
-          if (reverse) t = 1 - t;
+        const ramp = (u) => {
+          let t = reverse ? 1 - u : u;
           if (loop) t = 1 - Math.abs(2 * t - 1);
+          return colorAt(gradient.stops, Math.min(1, Math.max(0, t)));
+        };
+        for (let k = 0; k < bands; k++) {
+          const u0 = (k + 0.5) / bands;
           const end = k < bands - 1 ? Math.min(total, (k + 1) * width + width * 0.35) : total;
           const d = slicePath(sub.segs, k * width, end);
-          if (d) body += `<path d="${d}" stroke="${colorAt(gradient.stops, t)}"/>`;
+          if (!d) continue;
+          if (animation === 'draw') {
+            const a = (k / bands) * 0.6;
+            const b = ((k + 1) / bands) * 0.6;
+            body += `<path d="${d}" stroke="${ramp(u0)}" pathLength="1" stroke-dasharray="1 3" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" dur="${dur}" repeatCount="indefinite" keyTimes="0;${num(a)};${num(b)};1" values="1;1;0;0"/></path>`;
+          } else if (animation === 'flow') {
+            // One shared keyframe set per path kind; bands only differ by a negative delay.
+            const kind = loop ? 'l' : 'o';
+            flowKinds.add(kind);
+            const delay = -(u0 / (loop ? 1 : 2)) * duration;
+            body += `<path d="${d}" stroke="${ramp(u0)}" class="${gid}-f${kind}" style="animation-delay:${num(delay)}s"/>`;
+          } else {
+            body += `<path d="${d}" stroke="${ramp(u0)}"/>`;
+          }
         }
       }
       const groupAttrs = keep.map(([k, v]) => `${k}="${v}"`).join(' ');
-      return `<g ${groupAttrs ? groupAttrs + ' ' : ''}fill="none">${body}</g>`;
+      const fade = animation === 'draw' ? `<animate attributeName="opacity" dur="${dur}" repeatCount="indefinite" keyTimes="0;0.85;0.95;1" values="1;1;0;0"/>` : '';
+      return `<g ${groupAttrs ? groupAttrs + ' ' : ''}fill="none">${body}${fade}</g>`;
     }
   );
 
+  let flowCss = '';
+  for (const kind of flowKinds) {
+    const period = kind === 'l' ? 1 : 2;
+    const frames = [];
+    for (let j = 0; j <= M; j++) {
+      const x = (j / M) * period;
+      const t = kind === 'l' ? 1 - Math.abs(2 * x - 1) : 1 - Math.abs(x - 1);
+      frames.push(`${num((j / M) * 100)}%{stroke:${colorAt(gradient.stops, Math.min(1, Math.max(0, reverse ? 1 - t : t)))}}`);
+    }
+    flowCss += `@keyframes ${gid}-k${kind}{${frames.join('')}}.${gid}-f${kind}{animation:${gid}-k${kind} ${duration}s linear infinite}`;
+  }
   let result = root + rest;
+  const flowDefs = flowCss ? `<defs data-${MARKER}="1"><style>${flowCss}</style></defs>` : '';
+  if (flowDefs) result = root + flowDefs + rest;
   if (needsAxis) {
     const [x, y, w, h] = viewBoxOf(svg);
     const stops = gradient.stops.map((s) => `<stop offset="${s.offset}" stop-color="${s.color}"/>`).join('');
     const defs = `<defs data-${MARKER}="1"><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${num(x)}" y1="${num(y + h)}" x2="${num(x + w)}" y2="${num(y)}">${stops}</linearGradient></defs>`;
-    result = root + defs + rest;
+    result = root + flowDefs + defs + rest;
   }
   return result.replace(/<!--fi-keep-(\d+)-->/g, (_, i) => protectedBlocks[+i]);
 }
 
 /** Paint a product icon's source SVG with a brand gradient. */
-export function applyGradient(svg, gradient, { id = 'icon', direction = 'path' } = {}) {
+export function applyGradient(svg, gradient, { id = 'icon', direction = 'path', animation = 'none', duration = 3 } = {}) {
   if (!gradient) return svg;
   return isPathMode(direction)
-    ? applyPathGradient(svg, gradient, { id, direction })
+    ? applyPathGradient(svg, gradient, { id, direction, animation, duration })
     : applyAxisGradient(svg, gradient, { id, direction });
 }

@@ -12,12 +12,12 @@ const shortName = (g) => g.name.replace(/^Hero \d — /, '');
 const cssGradient = (g) =>
   `linear-gradient(to top right, ${g.stops.map((s) => `${s.color} ${s.offset * 100}%`).join(', ')})`;
 
-function LabGlyph({ icon, gradient, direction, size }) {
+function LabGlyph({ icon, gradient, direction, size, animation, duration }) {
   const uid = useId().replace(/[^\w-]/g, '');
   const html = useMemo(() => {
-    const svg = applyGradient(icon.source ?? icon.svg, gradient, { id: `${icon.id}-${uid}`, direction });
+    const svg = applyGradient(icon.source ?? icon.svg, gradient, { id: `${icon.id}-${uid}`, direction: animation !== 'none' && !direction.startsWith('path') ? 'path' : direction, animation, duration });
     return svg.replace(/<svg /, `<svg width="${size}" height="${size}" `);
-  }, [icon, gradient, direction, size, uid]);
+  }, [icon, gradient, direction, size, uid, animation, duration]);
   return <span className="glyph" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
@@ -27,9 +27,11 @@ function LabGlyph({ icon, gradient, direction, size }) {
  * exports to audition them before committing anything to the repo.
  */
 export default function GradientLab({
-  icons, gradients, activeGradientId, onPick, direction, onDirection, onClose,
+  icons, gradients, activeGradientId, onPick, direction, onDirection, onClose, duration, onDuration,
 }) {
   const [size, setSize] = useState(32);
+  const [animation, setAnimation] = useState('none');
+  const SPEEDS = [['Slow', 6], ['Normal', 3], ['Fast', 1.5]];
   const [uploads, setUploads] = useState([]);
   const [compare, setCompare] = useState(() => new Set(gradients.filter((g) => g.type === 'hero').map((g) => g.id)));
   const toggleCompare = (id) => setCompare((prev) => {
@@ -102,6 +104,24 @@ export default function GradientLab({
             </div>
           </div>
           <div className="control-group">
+            <span className="control-label">Animation</span>
+            <div className="seg" role="group" aria-label="Animation">
+              {['none', 'draw', 'flow'].map((k) => (
+                <button key={k} aria-pressed={animation === k} onClick={() => setAnimation(k)}>{k === 'none' ? 'Off' : k[0].toUpperCase() + k.slice(1)}</button>
+              ))}
+            </div>
+          </div>
+          {animation !== 'none' && (
+            <div className="control-group">
+              <span className="control-label">Speed</span>
+              <div className="seg" role="group" aria-label="Animation speed">
+                {SPEEDS.map(([label, d]) => (
+                  <button key={label} aria-pressed={duration === d} title={`${d}s per loop`} onClick={() => onDuration(d)}>{label}</button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="control-group">
             <span className="control-label">Size</span>
             <div className="seg" role="group" aria-label="Preview size">
               {LAB_SIZES.map((s) => (
@@ -135,8 +155,8 @@ export default function GradientLab({
                 </div>
                 {shown.map((g) => (
                   <div key={g.id} className="lab-pair" data-active={g.id === activeGradientId}>
-                    <div className="lab-cell" data-mode="light"><LabGlyph icon={icon} gradient={g} direction={direction} size={size} /></div>
-                    <div className="lab-cell" data-mode="dark"><LabGlyph icon={icon} gradient={g} direction={direction} size={size} /></div>
+                    <div className="lab-cell" data-mode="light"><LabGlyph icon={icon} gradient={g} direction={direction} size={size} animation={animation} duration={duration} /></div>
+                    <div className="lab-cell" data-mode="dark"><LabGlyph icon={icon} gradient={g} direction={direction} size={size} animation={animation} duration={duration} /></div>
                   </div>
                 ))}
               </React.Fragment>

@@ -1,6 +1,20 @@
 {
-  "generated": "2026-12-01T19:02:28.659Z",
+  "generated": "2026-12-02T09:21:53.750Z",
   "entries": [
+    {
+      "commit": "5010ac5",
+      "date": "2026-12-02T09:16:23Z",
+      "message": "addition of gradiated category icons",
+      "changes": [
+        {
+          "type": "added",
+          "style": "product",
+          "id": "collaboration",
+          "name": "Collaboration",
+          "category": null
+        }
+      ]
+    },
     {
       "commit": "ece88fe",
       "date": "2026-11-24T09:31:16Z",
