@@ -1,6 +1,27 @@
 {
-  "generated": "2026-12-02T12:03:18.643Z",
+  "generated": "2026-12-02T12:51:14.079Z",
   "entries": [
+    {
+      "commit": "7f44ff6",
+      "date": "2026-12-02T12:35:39Z",
+      "message": "additional category icons",
+      "changes": [
+        {
+          "type": "added",
+          "style": "product",
+          "id": "compute",
+          "name": "Compute",
+          "category": null
+        },
+        {
+          "type": "added",
+          "style": "product",
+          "id": "gov-sec",
+          "name": "Gov Sec",
+          "category": null
+        }
+      ]
+    },
     {
       "commit": "5010ac5",
       "date": "2026-12-02T09:16:23Z",
