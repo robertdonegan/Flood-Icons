@@ -2,9 +2,10 @@
 /**
  * lint-icons.mjs — strict validation for PRs (run by .github/workflows/icon-lint.yml).
  * Rules:
- *   all    : viewBox must be "0 0 24 24"; every var() must be a known token
+ *   all    : viewBox must be "0 0 24 24" (product icons may use any); every var() must be a known token
  *   mono   : strokes must be currentColor; stroke-width 1.5; no colour fills
  *   colour : no raw hex fills/strokes — use tokens so light/dark stays automatic
+ *   product: any stroke/fill colour is fine — the brand gradient replaces it
  * Exit code 1 on any failure so CI blocks the merge.
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -20,7 +21,7 @@ const fail = (file, msg) => {
   failures++;
 };
 
-for (const style of ['mono', 'colour']) {
+for (const style of ['mono', 'colour', 'product']) {
   const dir = join(ICON_DIR, style);
   if (!existsSync(dir)) continue;
 
@@ -28,8 +29,8 @@ for (const style of ['mono', 'colour']) {
     const rel = `${style}/${file}`;
     const svg = readFileSync(join(dir, file), 'utf8');
 
-    if (!/viewBox="0 0 24 24"/.test(svg)) fail(rel, 'viewBox must be "0 0 24 24"');
-    if (/(?<![-\w])width="/.test(svg.match(/<svg[^>]*>/)?.[0] ?? '')) {
+    if (style !== 'product' && !/viewBox="0 0 24 24"/.test(svg)) fail(rel, 'viewBox must be "0 0 24 24"');
+    if (style !== 'product' && /(?<![-\w])width="/.test(svg.match(/<svg[^>]*>/)?.[0] ?? '')) {
       fail(rel, 'remove width/height from the root <svg> — sizing is applied downstream');
     }
 

@@ -1,7 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { searchIcons } from './lib/search.js';
 import { exportIcons, copySvg, resolveSvg } from './lib/exportIcons.js';
 import { svgToJsx, svgToComponent } from './lib/jsx.js';
+import { applyGradient, DIRECTIONS } from './lib/gradient.js';
+import GradientLab from './GradientLab.jsx';
 
 const SIZES = [12, 16, 20, 24, 32];
 const NEW_WINDOW_DAYS = 3;
@@ -13,19 +15,22 @@ const isNew = (icon) =>
 const uid = (icon) => `${icon.style}:${icon.id}`;
 
 /* Inline an icon's SVG with live overrides (theme vars resolve via CSS). */
-function Glyph({ icon, size }) {
-  const html = useMemo(
-    () => icon.svg.replace(/<svg /, `<svg width="${size}" height="${size}" `),
-    [icon, size]
-  );
+function Glyph({ icon, size, gradient, direction }) {
+  const uid = useId().replace(/[^\w-]/g, '');
+  const html = useMemo(() => {
+    const svg = icon.style === 'product' && gradient
+      ? applyGradient(icon.source ?? icon.svg, gradient, { id: `${icon.id}-${uid}`, direction })
+      : icon.svg;
+    return svg.replace(/<svg /, `<svg width="${size}" height="${size}" `);
+  }, [icon, size, gradient, direction, uid]);
   return <span className="glyph" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 /* Fixed-theme glyph for the light/dark comparison cells. */
-function ThemedGlyph({ icon, tokens, mode, size }) {
+function ThemedGlyph({ icon, tokens, mode, size, gradient, direction }) {
   const html = useMemo(
-    () => resolveSvg(icon, { theme: mode, tokens, size }),
-    [icon, tokens, mode, size]
+    () => resolveSvg(icon, { theme: mode, tokens, size, gradient, direction }),
+    [icon, tokens, mode, size, gradient, direction]
   );
   return <span className="glyph" dangerouslySetInnerHTML={{ __html: html }} />;
 }
@@ -43,10 +48,15 @@ export default function App() {
   const [data, setData] = useState(null);
   const [tokens, setTokens] = useState(null);
   const [changelog, setChangelog] = useState(null);
+  const [gradientData, setGradientData] = useState(null);
+  const [gradientId, setGradientId] = useState(null);
+  const [direction, setDirection] = useState('path');
+  const [showLab, setShowLab] = useState(false);
+  const gradient = gradientData?.gradients.find((g) => g.id === gradientId) ?? null;
   const [showChangelog, setShowChangelog] = useState(false);
   const [theme, setTheme] = useState('light');
   const [query, setQuery] = useState('');
-  const [styleFilter, setStyleFilter] = useState('all'); // all | mono | colour
+  const [styleFilter, setStyleFilter] = useState('all'); // all | mono | colour | product
   const [category, setCategory] = useState('All');
   const [previewSize, setPreviewSize] = useState(24);
   const [sortBy, setSortBy] = useState('newest'); // newest | name | category
@@ -67,6 +77,10 @@ export default function App() {
     const base = import.meta.env.BASE_URL;
     fetch(`${base}api/icons.json`).then((r) => r.json()).then(setData);
     fetch(`${base}api/tokens.json`).then((r) => r.json()).then(setTokens);
+    fetch(`${base}api/gradients.json`).then((r) => r.json()).then((g) => {
+      setGradientData(g);
+      setGradientId(g.default);
+    }).catch(() => {});
     fetch(`${base}api/changelog.json`).then((r) => r.json()).then(setChangelog).catch(() => {});
   }, []);
 
@@ -120,18 +134,19 @@ export default function App() {
         setActiveId(null);
         setSelected(new Set());
         setShowChangelog(false);
+        setShowLab(false);
       }
       // Hover an icon + press C to copy its themed SVG instantly
       if ((e.key === 'c' || e.key === 'C') && !e.metaKey && !e.ctrlKey
           && document.activeElement?.tagName !== 'INPUT' && hoveredRef.current && tokens) {
         const icon = hoveredRef.current;
-        copySvg(icon, { theme, tokens })
+        copySvg(icon, { theme, tokens, gradient, direction })
           .then(() => flash(`${icon.name} SVG copied`));
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [tokens, theme]);
+  }, [tokens, theme, gradient, direction]);
 
   const icons = data?.icons ?? [];
 
@@ -165,6 +180,8 @@ export default function App() {
     }
     return list;
   }, [icons, styleFilter, category, query, showNewOnly, sortBy]);
+
+  const productIcons = useMemo(() => icons.filter((i) => i.style === 'product'), [icons]);
 
   const newCount = useMemo(() => icons.filter(isNew).length, [icons]);
   const active = icons.find((i) => uid(i) === activeId) ?? null;
@@ -207,7 +224,7 @@ export default function App() {
     }
     setBusy(true);
     try {
-      await exportIcons(iconsToExport, opts);
+      await exportIcons(iconsToExport, { gradient, direction, ...opts });
       flash(`Exported ${iconsToExport.length} icon${iconsToExport.length > 1 ? 's' : ''}`);
     } catch (e) {
       flash('Export failed — check the console');
@@ -242,6 +259,20 @@ export default function App() {
           <kbd>/</kbd>
         </div>
         <div className="topbar-actions">
+          {gradientData && (
+            <button
+              className="icon-btn"
+              onClick={() => setShowLab(true)}
+              title="Gradient lab — preview product icons in the Jacobs brand gradients"
+              aria-label="Open gradient lab"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <defs><linearGradient id="lab-btn-grad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#231edc" /><stop offset=".5" stopColor="#0a7dff" /><stop offset="1" stopColor="#78fac8" /></linearGradient></defs>
+                <circle cx="12" cy="12" r="9" stroke="url(#lab-btn-grad)" strokeWidth="2.4" />
+                <path d="M7.5 15.5c2-1 3-5 5-6s3-.5 4-1.5" stroke="url(#lab-btn-grad)" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </button>
+          )}
           <button
             className="icon-btn"
             onClick={() => setShowChangelog(true)}
@@ -270,7 +301,7 @@ export default function App() {
 
       <div className="spec-strip">
         <span className="spec"><b>16 × 16</b> native grid</span>
-        <span className="spec"><b>2</b> styles · mono-line + full colour</span>
+        <span className="spec"><b>3</b> styles · mono-line, full colour + gradient product</span>
         <span className="spec"><b>{icons.length}</b> icons + counting</span>
         <span className="spec">light / dark from <b>design tokens</b></span>
         <a className="spec request-link" href="https://github.com/robertdonegan/Flood-Icons/issues/new?labels=icon-request&template=icon-request.md&title=Icon+request%3A+" title="Open an icon request on GitHub" target="_blank" rel="noreferrer">request an icon →</a>
@@ -280,9 +311,9 @@ export default function App() {
         <div className="control-group">
           <span className="control-label">Style</span>
           <div className="seg" role="group" aria-label="Icon style">
-            {['all', 'mono', 'colour'].map((s) => (
+            {['all', 'mono', 'colour', 'product'].map((s) => (
               <button key={s} aria-pressed={styleFilter === s} onClick={() => setStyleFilter(s)}>
-                {s === 'all' ? 'All' : s === 'mono' ? 'Mono-line' : 'Colour'}
+                {s === 'all' ? 'All' : s === 'mono' ? 'Mono-line' : s === 'colour' ? 'Colour' : 'Product'}
               </button>
             ))}
           </div>
@@ -367,7 +398,7 @@ export default function App() {
                         )}
                       </button>
                       {isNew(icon) && <span className="new-badge">new</span>}
-                      <Glyph icon={icon} size={previewSize} />
+                      <Glyph icon={icon} size={previewSize} gradient={gradient} direction={direction} />
                       <span className="label">{icon.name}</span>
                     </div>
                   </React.Fragment>
@@ -399,11 +430,11 @@ export default function App() {
 
             <div className="preview-pair">
               <div className="preview-cell" data-mode="light">
-                <ThemedGlyph icon={active} tokens={tokens} mode="light" size={56} />
+                <ThemedGlyph icon={active} tokens={tokens} mode="light" size={56} gradient={gradient} direction={direction} />
                 <span className="tag">light</span>
               </div>
               <div className="preview-cell" data-mode="dark">
-                <ThemedGlyph icon={active} tokens={tokens} mode="dark" size={56} />
+                <ThemedGlyph icon={active} tokens={tokens} mode="dark" size={56} gradient={gradient} direction={direction} />
                 <span className="tag">dark</span>
               </div>
             </div>
@@ -413,13 +444,19 @@ export default function App() {
               <div className="size-row">
                 {SIZES.map((s) => (
                   <div className="size-cell" key={s}>
-                    <Glyph icon={active} size={s} />
+                    <Glyph icon={active} size={s} gradient={gradient} direction={direction} />
                     <span className="px">{s}</span>
                   </div>
                 ))}
               </div>
             </div>
 
+            {active.style === 'product' && gradient && (
+              <p className="note">
+                Gradient: <b>{gradient.name}</b> ({DIRECTIONS[direction]?.label.toLowerCase()}).{' '}
+                <button className="changelog-link" onClick={() => setShowLab(true)}>Compare in Gradient lab</button>
+              </p>
+            )}
             {active.note && <p className="note">{active.note}</p>}
             {(active.tags.length > 0 || active.synonyms.length > 0) && (
               <>
@@ -444,7 +481,7 @@ export default function App() {
               <button
                 className="btn"
                 onClick={async () => {
-                  await copySvg(active, { theme, tokens });
+                  await copySvg(active, { theme, tokens, gradient, direction });
                   flash('SVG copied to clipboard');
                 }}
               >
@@ -453,7 +490,7 @@ export default function App() {
               <button
                 className="btn"
                 onClick={async () => {
-                  await navigator.clipboard.writeText(svgToJsx(resolveSvg(active, { theme, tokens })));
+                  await navigator.clipboard.writeText(svgToJsx(resolveSvg(active, { theme, tokens, gradient, direction })));
                   flash('JSX copied to clipboard');
                 }}
               >
@@ -462,7 +499,7 @@ export default function App() {
               <button
                 className="btn"
                 onClick={async () => {
-                  await navigator.clipboard.writeText(svgToComponent(active));
+                  await navigator.clipboard.writeText(svgToComponent(active.style === 'product' && gradient ? { ...active, svg: resolveSvg(active, { theme, tokens, gradient, direction }) } : active));
                   flash('React component copied');
                 }}
               >
@@ -511,6 +548,18 @@ export default function App() {
           </button>
           <button className="clear" onClick={() => setSelected(new Set())}>Clear</button>
         </div>
+      )}
+
+      {showLab && gradientData && (
+        <GradientLab
+          icons={productIcons}
+          gradients={gradientData.gradients}
+          activeGradientId={gradientId}
+          onPick={(id) => { setGradientId(id); flash('Gradient applied to product icons'); }}
+          direction={direction}
+          onDirection={setDirection}
+          onClose={() => setShowLab(false)}
+        />
       )}
 
       {showChangelog && (

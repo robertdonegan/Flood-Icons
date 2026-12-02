@@ -1,4 +1,5 @@
 import JSZip from 'jszip';
+import { applyGradient } from './gradient.js';
 
 /**
  * Resolve an icon's SVG source into a standalone file:
@@ -6,9 +7,14 @@ import JSZip from 'jszip';
  * - currentColor → ink token for the chosen theme
  * - stroke-width overridden (mono icons only)
  * - width/height attributes set for the chosen size
+ * - product icons: stroke repainted with the chosen brand gradient
  */
-export function resolveSvg(icon, { theme, tokens, stroke, size }) {
+export function resolveSvg(icon, { theme, tokens, stroke, size, gradient, direction }) {
   let svg = icon.svg;
+
+  if (icon.style === 'product' && gradient) {
+    svg = applyGradient(icon.source ?? icon.svg, gradient, { id: icon.id, direction });
+  }
 
   svg = svg.replace(/var\((--fi-[\w-]+)(?:,\s*[^)]+)?\)/g, (m, name) => {
     const t = tokens[name];
@@ -70,7 +76,7 @@ function triggerDownload(blob, filename) {
  * Single file → direct download. Anything else → .zip.
  */
 export async function exportIcons(icons, opts) {
-  const { formats, sizes, themes, tokens, stroke, scale = 1 } = opts;
+  const { formats, sizes, themes, tokens, stroke, scale = 1, gradient, direction } = opts;
 
   const jobs = [];
   for (const icon of icons) {
@@ -79,18 +85,18 @@ export async function exportIcons(icons, opts) {
       if (formats.includes('svg')) {
         if (sizes && sizes.length) {
           for (const size of sizes) {
-            const svg = resolveSvg(icon, { theme, tokens, stroke, size });
+            const svg = resolveSvg(icon, { theme, tokens, stroke, size, gradient, direction });
             jobs.push({ path: `svg/${size}px/${icon.id}${themeSuffix}-${size}px.svg`, blob: new Blob([svg], { type: 'image/svg+xml' }) });
           }
         } else {
-          const svg = resolveSvg(icon, { theme, tokens, stroke });
+          const svg = resolveSvg(icon, { theme, tokens, stroke, gradient, direction });
           jobs.push({ path: `svg/${icon.id}${themeSuffix}.svg`, blob: new Blob([svg], { type: 'image/svg+xml' }) });
         }
       }
       if (formats.includes('png')) {
         for (const size of sizes) {
           const px = size * scale;
-          const svg = resolveSvg(icon, { theme, tokens, stroke, size: px });
+          const svg = resolveSvg(icon, { theme, tokens, stroke, size: px, gradient, direction });
           const blob = await svgToPngBlob(svg, px);
           const scaleSuffix = scale > 1 ? `@${scale}x` : '';
           jobs.push({ path: `png/${size}px/${icon.id}${themeSuffix}-${size}px${scaleSuffix}.png`, blob });

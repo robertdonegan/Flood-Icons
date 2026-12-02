@@ -1,5 +1,6 @@
 {
   "$comment": "Optional metadata per icon (key = filename without extension). Anything missing falls back to sensible defaults derived from the filename. 'synonyms' feed the fuzzy search.",
+  "collaboration":  { "category": "Product", "tags": ["team", "people", "together", "shared"], "synonyms": ["teamwork", "users", "group"] },
   "river-section":   { "tags": ["river", "reach", "1d", "flow"], "synonyms": ["stream", "watercourse"] },
   "cross-section":   { "tags": ["profile", "survey", "riverbed"], "synonyms": ["xs", "transect"] },
   "junction":        { "tags": ["node", "confluence", "network"], "synonyms": ["connection"] },

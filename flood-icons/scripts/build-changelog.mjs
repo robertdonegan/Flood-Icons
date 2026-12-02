@@ -23,7 +23,7 @@ const titleCase = (s) =>
 
 /** icons/{style}/{...cat}/{id}.svg -> { style, id, category } (or null if not an icon path) */
 function parseIconPath(path) {
-  const m = path.match(/icons\/(mono|colour)\/(.+)\.svg$/);
+  const m = path.match(/icons\/(mono|colour|product)\/(.+)\.svg$/);
   if (!m) return null;
   const [, style, relNoExt] = m;
   const parts = relNoExt.split('/');
@@ -37,7 +37,7 @@ try {
   // %x01 separates commit fields; --name-status appends one "STATUS\tpath"
   // line per changed file directly after the commit line.
   raw = execSync(
-    `git log --name-status --no-renames --format=COMMIT${SEP}%H${SEP}%aI${SEP}%s -- icons/mono icons/colour`,
+    `git log --name-status --no-renames --format=COMMIT${SEP}%H${SEP}%aI${SEP}%s -- icons/mono icons/colour icons/product`,
     { cwd: ROOT, stdio: ['pipe', 'pipe', 'ignore'], maxBuffer: 32 * 1024 * 1024 }
   ).toString();
 } catch {

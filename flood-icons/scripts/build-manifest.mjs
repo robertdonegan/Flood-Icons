@@ -4,7 +4,7 @@
  * ------------------
  * The whole "add a new icon" workflow is:
  *
- *   1. Drop an SVG into icons/mono/ or icons/colour/
+ *   1. Drop an SVG into icons/mono/, icons/colour/ or icons/product/
  *   2. (Optionally) add tags for it in icons/tags.json
  *   3. Run `npm run manifest` (also runs automatically on dev/build)
  *
@@ -13,19 +13,22 @@
  *     any viewBox cleanly, so size isn't checked)
  *   - Injects hex fallbacks into var(--token) references so raw files
  *     work anywhere, even outside the site: var(--fi-water, #0a7dff)
+ *   - Paints product icons with the default brand gradient (icons/gradients.json)
  *   - Copies processed SVGs to public/icons/{style}/
  *   - Writes public/api/icons.json   (full manifest + inline SVG source)
  *   - Writes public/api/tokens.json  (light/dark token values)
+ *   - Writes public/api/gradients.json (Jacobs brand gradients)
  *   - Writes public/api/version.json (count, build time, git hash if available)
  */
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync, statSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { join, basename, dirname } from 'node:path';
+import { applyGradient } from '../src/lib/gradient.js';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const ICON_DIR = join(ROOT, 'icons');
 const OUT_DIR = join(ROOT, 'public');
-const STYLES = ['mono', 'colour'];
+const STYLES = ['mono', 'colour', 'product'];
 
 /** Most recent commit date for a file (drives the "new" badge and newest-first
  *  sort) — any change counts, not just the original add, so edited icons
@@ -43,6 +46,9 @@ function addedDate(absPath) {
 
 const tokensFile = JSON.parse(readFileSync(join(ICON_DIR, 'tokens.json'), 'utf8'));
 const tokens = tokensFile.tokens;
+const gradientsFile = JSON.parse(readFileSync(join(ICON_DIR, 'gradients.json'), 'utf8'));
+const defaultGradient =
+  gradientsFile.gradients.find((g) => g.id === gradientsFile.default) ?? gradientsFile.gradients[0];
 const tagsFile = existsSync(join(ICON_DIR, 'tags.json'))
   ? JSON.parse(readFileSync(join(ICON_DIR, 'tags.json'), 'utf8'))
   : {};
@@ -164,7 +170,16 @@ for (const style of STYLES) {
     // same page — prefix is unique per source file (style + path).
     svg = namespaceIds(svg, `fi-${style}-${rel}`.replace(/[^\w-]+/g, '-'));
     // Collapse whitespace between tags for a compact payload
-    const compact = svg.replace(/>\s+</g, '><').replace(/\s{2,}/g, ' ');
+    let source = null; // product icons keep their unpainted SVG so the app can re-paint it
+    let compact = svg.replace(/>\s+</g, '><').replace(/\s{2,}/g, ' ');
+    // Product icons are authored as plain strokes in Figma; the brand gradient
+    // is applied here (and swapped live in the site's Gradient lab).
+    if (style === 'product') {
+      // Figma exports carry a fixed width/height; sizing is applied downstream.
+      compact = compact.replace(/^<svg\b[^>]*>/, (tag) => tag.replace(/\s(?:width|height)="[^"]*"/g, ''));
+      source = compact;
+      compact = applyGradient(source, defaultGradient, { id: `${style}-${rel}` });
+    }
     const outFile = join(OUT_DIR, 'icons', style, rel);
     mkdirSync(dirname(outFile), { recursive: true });
     writeFileSync(outFile, compact);
@@ -173,8 +188,8 @@ for (const style of STYLES) {
     manifest.push({
       id,
       name: meta.name ?? titleCase(id),
-      style, // 'mono' | 'colour'
-      category: meta.category ?? folderCat ?? 'Uncategorised',
+      style, // 'mono' | 'colour' | 'product'
+      category: meta.category ?? folderCat ?? (style === 'product' ? 'Product' : 'Uncategorised'),
       tags: meta.tags ?? [],
       synonyms: meta.synonyms ?? [],
       note: meta.note ?? null,
@@ -183,6 +198,7 @@ for (const style of STYLES) {
       added: addedDate(abs),
       path: `/icons/${style}/${rel}`,
       svg: compact,
+      ...(source && { source }),
     });
   }
 }
@@ -219,6 +235,10 @@ writeFileSync(
 writeFileSync(
   join(OUT_DIR, 'api', 'tokens.json'),
   JSON.stringify(tokens, null, 2)
+);
+writeFileSync(
+  join(OUT_DIR, 'api', 'gradients.json'),
+  JSON.stringify({ default: defaultGradient.id, gradients: gradientsFile.gradients }, null, 2)
 );
 writeFileSync(
   join(OUT_DIR, 'api', 'version.json'),

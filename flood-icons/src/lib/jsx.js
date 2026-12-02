@@ -10,6 +10,8 @@ const ATTR_MAP = {
   'stroke-dasharray': 'strokeDasharray',
   'stroke-dashoffset': 'strokeDashoffset',
   'fill-rule': 'fillRule',
+  'stop-color': 'stopColor',
+  'stop-opacity': 'stopOpacity',
   'clip-rule': 'clipRule',
   'clip-path': 'clipPath',
   'xmlns:xlink': 'xmlnsXlink',
