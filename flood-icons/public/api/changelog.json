@@ -1,6 +1,20 @@
 {
-  "generated": "2026-12-02T13:30:17.870Z",
+  "generated": "2026-12-02T14:11:49.321Z",
   "entries": [
+    {
+      "commit": "e7047bc",
+      "date": "2026-12-02T13:31:14Z",
+      "message": "data mgmt icon added",
+      "changes": [
+        {
+          "type": "added",
+          "style": "product",
+          "id": "data",
+          "name": "Data",
+          "category": null
+        }
+      ]
+    },
     {
       "commit": "522f1c4",
       "date": "2026-12-02T13:12:28Z",
