@@ -1,16 +1,34 @@
 import React, { useId, useMemo, useState } from 'react';
-import { applyGradient, DIRECTIONS } from './lib/gradient.js';
+import { applyGradient, freeformLayers, DIRECTIONS } from './lib/gradient.js';
 
-const LAB_SIZES = [24, 32, 48, 64];
+const LAB_SIZES = [24, 32, 48, 64, 128];
+// Seconds per loop at each slider position, very slow → normal. Steps shrink
+// towards the normal end so each one is a similar visible change in speed.
+const DURATIONS = [30, 25, 20, 16, 13, 10, 8, 6, 5, 4, 3];
 const GROUPS = [
-  ['hero', 'Hero — official'],
-  ['monochrome', 'Monochrome — derived'],
-  ['duotone', 'Duotone — derived (anchor + one analogous family)'],
-  ['tritone', 'Tritone — derived (anchor + two analogous families)'],
+  ['hero', 'Hero'],
+  ['monochrome', 'Monochrome'],
+  ['monochrome-white', 'Monochrome + white'],
+  ['duotone', 'Duotone'],
+  ['duotone-white', 'Duotone + white'],
+  ['three-colour', 'Three-colour examples'],
+];
+const DERIVED_GROUPS = [
+  ['derived-monochrome', 'Monochrome — derived'],
+  ['derived-duotone', 'Duotone — derived'],
+  ['derived-tritone', 'Tritone — derived'],
 ];
 const shortName = (g) => g.name.replace(/^Hero \d — /, '');
-const cssGradient = (g) =>
-  `linear-gradient(to top right, ${g.stops.map((s) => `${s.color} ${s.offset * 100}%`).join(', ')})`;
+const CORNER_NAMES = [['tl', 'Top left'], ['tr', 'Top right'], ['bl', 'Bottom left'], ['br', 'Bottom right']];
+const cornerTitle = (g) =>
+  CORNER_NAMES.map(([k, name]) => `${name}: ${g.corners[k].label} ${g.corners[k].color.toUpperCase()}`).join('\n') +
+  (g.page ? `\nBrand guide PDF, page ${g.page}` : '\nNot drawn in the brand guide');
+
+/** The gradient as the brand guide draws it: a four-corner freeform field. */
+function Swatch({ gradient }) {
+  const { base, top } = useMemo(() => freeformLayers(gradient.corners), [gradient]);
+  return <span className="lab-swatch"><span style={base} /><span style={top} /></span>;
+}
 
 function LabGlyph({ icon, gradient, direction, size, animation, duration }) {
   const uid = useId().replace(/[^\w-]/g, '');
@@ -31,7 +49,6 @@ export default function GradientLab({
 }) {
   const [size, setSize] = useState(32);
   const [animation, setAnimation] = useState('none');
-  const SPEEDS = [['Slow', 6], ['Normal', 3], ['Fast', 1.5]];
   const [uploads, setUploads] = useState([]);
   const [compare, setCompare] = useState(() => new Set(gradients.filter((g) => g.type === 'hero').map((g) => g.id)));
   const toggleCompare = (id) => setCompare((prev) => {
@@ -56,43 +73,43 @@ export default function GradientLab({
     setUploads((prev) => [...next.filter((n) => /<svg\b/.test(n.svg)), ...prev]);
   };
 
+  const renderGroup = ([type, title]) => {
+    const list = gradients.filter((g) => g.type === type);
+    if (!list.length) return null;
+    return (
+      <section key={type} className="lab-group">
+        <div className="lab-group-title">{title}</div>
+        <div className="lab-gradients">
+          {list.map((g) => (
+            <div key={g.id} className="lab-gradient" data-active={g.id === activeGradientId}>
+              <button
+                className="lab-pick"
+                aria-pressed={g.id === activeGradientId}
+                onClick={() => onPick(g.id)}
+                title={cornerTitle(g)}
+              >
+                <Swatch gradient={g} />
+                <span className="lab-gradient-name">{shortName(g)}</span>
+              </button>
+              <label className="lab-compare">
+                <input type="checkbox" checked={compare.has(g.id)} onChange={() => toggleCompare(g.id)} />
+                compare
+              </label>
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  };
+
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal lab" role="dialog" aria-label="Gradient lab" onClick={(e) => e.stopPropagation()}>
         <button className="close" onClick={onClose} aria-label="Close gradient lab">✕</button>
         <h2>Gradient lab</h2>
         <div className="meta">
-          Category product icons in the Jacobs brand gradients. Click a gradient to apply it to the grid, detail panel and exports; tick “compare” to line it up below. Derived ramps follow the guidelines' “Creating new gradients” formula but aren't published swatches.
+          Category product icons in the Jacobs brand gradients. Click a gradient to apply it to the grid, detail panel and exports; tick “compare” to line it up in the preview. Swatches are the brand guide's four-corner freeform gradients; choose the Freeform direction to paint icons the same way. Other directions use the linear version.
         </div>
-
-        {GROUPS.map(([type, title]) => {
-          const list = gradients.filter((g) => g.type === type);
-          if (!list.length) return null;
-          return (
-            <section key={type} className="lab-group">
-              <div className="lab-group-title">{title}</div>
-              <div className="lab-gradients">
-                {list.map((g) => (
-                  <div key={g.id} className="lab-gradient" data-active={g.id === activeGradientId}>
-                    <button
-                      className="lab-pick"
-                      aria-pressed={g.id === activeGradientId}
-                      onClick={() => onPick(g.id)}
-                      title={g.stops.map((st) => `${st.label} ${st.color.toUpperCase()}`).join('  ·  ')}
-                    >
-                      <span className="lab-swatch" style={{ background: cssGradient(g) }} />
-                      <span className="lab-gradient-name">{shortName(g)}</span>
-                    </button>
-                    <label className="lab-compare">
-                      <input type="checkbox" checked={compare.has(g.id)} onChange={() => toggleCompare(g.id)} />
-                      compare
-                    </label>
-                  </div>
-                ))}
-              </div>
-            </section>
-          );
-        })}
 
         <div className="lab-controls">
           <div className="control-group">
@@ -114,11 +131,21 @@ export default function GradientLab({
           {animation !== 'none' && (
             <div className="control-group">
               <span className="control-label">Speed</span>
-              <div className="seg" role="group" aria-label="Animation speed">
-                {SPEEDS.map(([label, d]) => (
-                  <button key={label} aria-pressed={duration === d} title={`${d}s per loop`} onClick={() => onDuration(d)}>{label}</button>
-                ))}
-              </div>
+              <span className="lab-speed">
+                Very slow
+                <input
+                  type="range"
+                  min="0"
+                  max={DURATIONS.length - 1}
+                  step="1"
+                  value={DURATIONS.indexOf(duration)}
+                  onChange={(e) => onDuration(DURATIONS[+e.target.value])}
+                  aria-label="Animation speed"
+                  aria-valuetext={`${duration} seconds per loop`}
+                />
+                Normal
+                <output>{duration}s loop</output>
+              </span>
             </div>
           )}
           <div className="control-group">
@@ -142,7 +169,7 @@ export default function GradientLab({
             <br />Add SVGs to <code>icons/product/</code>, or use “Preview Figma SVGs…” to try one now.
           </div>
         ) : (
-          <div className="lab-matrix" style={{ '--lab-cols': shown.length }}>
+          <div className="lab-matrix" style={{ '--lab-cols': shown.length, '--lab-size': `${size}px` }}>
             <div className="lab-head" />
             {shown.map((g) => (
               <div key={g.id} className="lab-head" data-active={g.id === activeGradientId}>{shortName(g)}</div>
@@ -163,6 +190,14 @@ export default function GradientLab({
             ))}
           </div>
         )}
+
+        <div className="lab-library">
+          {GROUPS.map(renderGroup)}
+          <details className="lab-derived" open={gradients.some((g) => g.derived && g.id === activeGradientId) || undefined}>
+            <summary>Derived ramps — not in the brand guide PDF</summary>
+            {DERIVED_GROUPS.map(renderGroup)}
+          </details>
+        </div>
       </div>
     </div>
   );

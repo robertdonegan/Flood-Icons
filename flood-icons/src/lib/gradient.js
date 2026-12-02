@@ -5,7 +5,7 @@
  * SVGs) and the app (live gradient switching). Pure string transforms, no DOM.
  * Always feed it the *source* SVG (see `icon.source`), not an already-painted one.
  *
- * Two modes:
+ * Three modes:
  *  - 'path' / 'path-reverse' (default): the colour travels along each stroke.
  *    SVG can't bend a gradient along a path, so every open stroke is cut by
  *    arc length into short bands, each painted a solid colour sampled from the
@@ -13,11 +13,15 @@
  *    can follow a path — filled/expanded shapes fall back to the axis mode.
  *  - 'diagonal' | 'horizontal' | 'vertical': one userSpaceOnUse linear gradient
  *    across the whole viewBox, shared by every stroke/fill.
+ *  - 'freeform': the brand guide's four-corner field (`gradient.corners`) laid
+ *    over the whole viewBox, with the artwork as a mask. Unlike the other modes
+ *    this can't be re-painted afterwards, so it always needs the source SVG.
  */
 
 export const DIRECTIONS = {
   path: { label: 'Along stroke', hint: 'Colour travels along the stroke path, start → end' },
   'path-reverse': { label: 'Reversed', hint: 'Along the stroke path, end → start' },
+  freeform: { label: 'Freeform', hint: 'Brand guide: four-corner freeform gradient across the whole icon' },
   diagonal: { label: 'Diagonal', hint: 'Brand: P1 bottom-left → P3 top-right', axis: [0, 1, 1, 0] },
   horizontal: { label: 'Horizontal', hint: 'Left → right', axis: [0, 0.5, 1, 0.5] },
   vertical: { label: 'Vertical', hint: 'Bottom → top', axis: [0.5, 1, 0.5, 0] },
@@ -78,6 +82,77 @@ function applyAxisGradient(svg, gradient, { id, direction }) {
 
   out = rootPainted + defs + rest;
   return out.replace(/<!--fi-keep-(\d+)-->/g, (_, i) => protectedBlocks[+i]);
+}
+
+/* ---------------------------------------------------------------------------
+   Freeform (four-corner) mode
+--------------------------------------------------------------------------- */
+
+// Fitted to the swatches on pages 62–66 of the Jacobs brand guide: each colour
+// holds for the outer 4%, then blends on a curve between linear and smoothstep.
+const FIELD_INSET = 0.04;
+const FIELD_SMOOTH = 0.625;
+const FIELD_STEPS = 12;
+const fieldEase = (t) => (1 - FIELD_SMOOTH) * t + FIELD_SMOOTH * t * t * (3 - 2 * t);
+
+/** [offset, eased weight] samples: lets a linear gradient follow the curve. */
+const FIELD_SAMPLES = Array.from({ length: FIELD_STEPS + 1 }, (_, i) => {
+  const t = i / FIELD_STEPS;
+  return [num(FIELD_INSET + t * (1 - 2 * FIELD_INSET)), num(fieldEase(t))];
+});
+const mixHex = (a, b, f) =>
+  '#' + [1, 3, 5].map((i) => {
+    const [x, y] = [a, b].map((c) => parseInt(c.slice(i, i + 2), 16));
+    return Math.round(x + (y - x) * f).toString(16).padStart(2, '0');
+  }).join('');
+
+/**
+ * CSS for the four-corner field: the bottom edge as a base layer, and the top
+ * edge over it, faded out downwards. Returns styles for two stacked boxes.
+ */
+export function freeformLayers({ tl, tr, bl, br }) {
+  const row = (l, r) =>
+    `linear-gradient(to right, ${FIELD_SAMPLES.map(([o, w]) => `${mixHex(l.color, r.color, w)} ${num(o * 100)}%`).join(', ')})`;
+  const fade = `linear-gradient(to bottom, ${FIELD_SAMPLES.map(([o, w]) => `rgba(0,0,0,${num(1 - w)}) ${num(o * 100)}%`).join(', ')})`;
+  return { base: { background: row(bl, br) }, top: { background: row(tl, tr), maskImage: fade, WebkitMaskImage: fade } };
+}
+
+/** Same field in SVG, with the icon's own artwork (painted white) as the mask. */
+function applyFreeformGradient(svg, gradient, { id }) {
+  const gid = `${MARKER}-${String(id).replace(/[^\w-]+/g, '-')}`;
+  const [x, y, w, h] = viewBoxOf(svg).map(num);
+  const { tl, tr, bl, br } = gradient.corners;
+
+  // Figma masks and clip paths inside the artwork keep their own colours.
+  const protectedBlocks = [];
+  const source = stripGradient(svg).replace(/<(defs|mask|clipPath)\b[\s\S]*?<\/\1>/g, (block) => {
+    protectedBlocks.push(block);
+    return `<!--fi-keep-${protectedBlocks.length - 1}-->`;
+  });
+  const rootEnd = source.search(/>/);
+  const root = source.slice(0, rootEnd + 1);
+  const white = (s) => s.replace(/\b(fill|stroke)="(?!none"|url\()[^"]*"/g, '$1="#fff"');
+  // Presentation attributes on the root move to the mask's artwork group, so
+  // the field rectangles don't inherit them. An unset fill is black by default.
+  const inherited = { fill: '#fff' };
+  const bareRoot = root.replace(/\s((?:fill|stroke)(?:-[\w-]+)?)="([^"]*)"/g, (_, k, v) => { inherited[k] = v; return ''; });
+  const groupAttrs = white(Object.entries(inherited).map(([k, v]) => `${k}="${v}"`).join(' '));
+  const art = white(source.slice(rootEnd + 1).replace(/<\/svg>\s*$/, ''))
+    .replace(/<!--fi-keep-(\d+)-->/g, (_, i) => protectedBlocks[+i]);
+
+  const box = `x="${x}" y="${y}" width="${w}" height="${h}"`;
+  const lg = (name, vertical, stops) =>
+    `<linearGradient id="${gid}-${name}" gradientUnits="userSpaceOnUse" x1="${x}" y1="${y}" ` +
+    `x2="${vertical ? x : num(x + w)}" y2="${vertical ? num(y + h) : y}">${stops}</linearGradient>`;
+  const row = (l, r) => FIELD_SAMPLES.map(([o, f]) => `<stop offset="${o}" stop-color="${mixHex(l.color, r.color, f)}"/>`).join('');
+  const fade = FIELD_SAMPLES.map(([o, f]) => `<stop offset="${o}" stop-color="#fff" stop-opacity="${num(1 - f)}"/>`).join('');
+  return (
+    `${bareRoot}<defs data-${MARKER}="1">${lg('b', false, row(bl, br))}${lg('t', false, row(tl, tr))}${lg('v', true, fade)}` +
+    `<mask id="${gid}-fade" maskUnits="userSpaceOnUse" ${box}><rect ${box} fill="url(#${gid}-v)"/></mask></defs>` +
+    `<mask id="${gid}-art" maskUnits="userSpaceOnUse" ${box}><g ${groupAttrs}>${art}</g></mask>` +
+    `<g mask="url(#${gid}-art)"><rect ${box} fill="url(#${gid}-b)"/>` +
+    `<rect ${box} fill="url(#${gid}-t)" mask="url(#${gid}-fade)"/></g></svg>`
+  );
 }
 
 /* ---------------------------------------------------------------------------
@@ -397,6 +472,7 @@ function applyPathGradient(svg, gradient, { id, direction, animation = 'none', d
 /** Paint a product icon's source SVG with a brand gradient. */
 export function applyGradient(svg, gradient, { id = 'icon', direction = 'path', animation = 'none', duration = 3 } = {}) {
   if (!gradient) return svg;
+  if (direction === 'freeform' && gradient.corners) return applyFreeformGradient(svg, gradient, { id });
   return isPathMode(direction)
     ? applyPathGradient(svg, gradient, { id, direction, animation, duration })
     : applyAxisGradient(svg, gradient, { id, direction });

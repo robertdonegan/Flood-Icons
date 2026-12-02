@@ -1,6 +1,6 @@
 {
-  "$comment": "Jacobs gradients for Category Product Icons. 'hero' ramps are published in the Jacobs Brand Guidelines v8.3 (Visual identity › Color › Gradients); their P1/P2/P3 positions were read off the published swatches. Ramps with \"derived\": true follow the guidelines' 'Creating new gradients' formula using primary-palette values: pick an anchor colour plus one (duotone) or two (tritone) analogous families — neighbours on the colour wheel, assumed to be the palette order blue, purple, red, orange, yellow, green (cyclic); no P4. Corners: anchor P1 bottom-left, anchor P2 top-left, P3 of the last family top-right; duotone bottom-right is the anchor's P2, tritone bottom-right is the second family's P2. Stops are sampled along the bottom-left → top-right diagonal, so the middle stop is the average of the top-left and bottom-right corners. Monochrome ramps use one family. Pastel and mesh gradients are named in the guidelines but not specified, so they are not included. Replace with official values if supplied.",
-  "source": "https://comms.foleon.com/jacobs-brand-guidelines/visual-identity-color/gradients",
+  "$comment": "Jacobs gradients for Category Product Icons. Gradients with \"derived\": false are drawn in the Jacobs Brand Guide PDF (file name v9, October 2022; its version history ends at 8.2) on the PDF page given in \"page\". The guide's gradients are four-corner Freeform fields, so 'corners' (tl/tr/bl/br) is the accurate definition; src/lib/gradient.js interpolates them with an easing curve fitted to the guide's swatches. 'stops' is the linear equivalent along the bottom-left → top-right diagonal, used for along-stroke and axis directions (the guide asks for a linear gradient in narrow or thin frames); its middle stop is P2, or the average of the top-left and bottom-right corners when they differ. Corner colours are primary-palette values, except the bottom-left of monochrome-yellow and duotone-yellow-green: the guide draws about #ff8414 there, not Yellow P1 #ffa014. Ramps with \"derived\": true are not drawn in the guide. They follow its 'Creating new gradients' corner layout, but their family order includes orange, which the PDF's five-family colour wheel (blue, green, yellow, red, purple) does not have; orange comes from the web guidelines v8.3 (September 2024).",
+  "source": "Jacobs-Brand-Guide-v9.pdf, pages 61–66; https://comms.foleon.com/jacobs-brand-guidelines/visual-identity-color/gradients",
   "palette": "https://comms.foleon.com/jacobs-brand-guidelines/visual-identity-color/primary-palette",
   "default": "duotone-blue-green",
   "gradients": [
@@ -9,6 +9,25 @@
       "name": "Hero 1 — Monochrome blue",
       "type": "hero",
       "derived": false,
+      "page": 62,
+      "corners": {
+        "tl": {
+          "label": "Blue P2",
+          "color": "#0a7dff"
+        },
+        "tr": {
+          "label": "Blue P3",
+          "color": "#5ae6ff"
+        },
+        "bl": {
+          "label": "Blue P1",
+          "color": "#231edc"
+        },
+        "br": {
+          "label": "Blue P2",
+          "color": "#0a7dff"
+        }
+      },
       "stops": [
         {
           "label": "Blue P1",
@@ -32,6 +51,25 @@
       "name": "Hero 2 — Duotone blue-green",
       "type": "hero",
       "derived": false,
+      "page": 62,
+      "corners": {
+        "tl": {
+          "label": "Blue P2",
+          "color": "#0a7dff"
+        },
+        "tr": {
+          "label": "Green P3",
+          "color": "#78fac8"
+        },
+        "bl": {
+          "label": "Blue P1",
+          "color": "#231edc"
+        },
+        "br": {
+          "label": "Blue P2",
+          "color": "#0a7dff"
+        }
+      },
       "stops": [
         {
           "label": "Blue P1",
@@ -55,6 +93,25 @@
       "name": "Hero 3 — Duotone blue-purple",
       "type": "hero",
       "derived": false,
+      "page": 62,
+      "corners": {
+        "tl": {
+          "label": "Blue P2",
+          "color": "#0a7dff"
+        },
+        "tr": {
+          "label": "Purple P3",
+          "color": "#d7a5f5"
+        },
+        "bl": {
+          "label": "Blue P1",
+          "color": "#231edc"
+        },
+        "br": {
+          "label": "Blue P2",
+          "color": "#0a7dff"
+        }
+      },
       "stops": [
         {
           "label": "Blue P1",
@@ -77,7 +134,26 @@
       "id": "monochrome-purple",
       "name": "Monochrome purple",
       "type": "monochrome",
-      "derived": true,
+      "derived": false,
+      "page": 63,
+      "corners": {
+        "tl": {
+          "label": "Purple P2",
+          "color": "#a800a8"
+        },
+        "tr": {
+          "label": "Purple P3",
+          "color": "#d7a5f5"
+        },
+        "bl": {
+          "label": "Purple P1",
+          "color": "#6f006e"
+        },
+        "br": {
+          "label": "Purple P2",
+          "color": "#a800a8"
+        }
+      },
       "stops": [
         {
           "label": "Purple P1",
@@ -100,7 +176,26 @@
       "id": "monochrome-red",
       "name": "Monochrome red",
       "type": "monochrome",
-      "derived": true,
+      "derived": false,
+      "page": 63,
+      "corners": {
+        "tl": {
+          "label": "Red P2",
+          "color": "#ff465f"
+        },
+        "tr": {
+          "label": "Red P3",
+          "color": "#ff9191"
+        },
+        "bl": {
+          "label": "Red P1",
+          "color": "#d72850"
+        },
+        "br": {
+          "label": "Red P2",
+          "color": "#ff465f"
+        }
+      },
       "stops": [
         {
           "label": "Red P1",
@@ -120,37 +215,33 @@
       ]
     },
     {
-      "id": "monochrome-orange",
-      "name": "Monochrome orange",
-      "type": "monochrome",
-      "derived": true,
-      "stops": [
-        {
-          "label": "Orange P1",
-          "color": "#ff6100",
-          "offset": 0
-        },
-        {
-          "label": "Orange P2",
-          "color": "#ff8600",
-          "offset": 0.5
-        },
-        {
-          "label": "Orange P3",
-          "color": "#ffca8f",
-          "offset": 1
-        }
-      ]
-    },
-    {
       "id": "monochrome-yellow",
       "name": "Monochrome yellow",
       "type": "monochrome",
-      "derived": true,
+      "derived": false,
+      "page": 63,
+      "corners": {
+        "tl": {
+          "label": "Yellow P2",
+          "color": "#ffb41e"
+        },
+        "tr": {
+          "label": "Yellow P3",
+          "color": "#ffdc78"
+        },
+        "bl": {
+          "label": "Yellow P1 (as drawn in guide)",
+          "color": "#ff8414"
+        },
+        "br": {
+          "label": "Yellow P2",
+          "color": "#ffb41e"
+        }
+      },
       "stops": [
         {
-          "label": "Yellow P1",
-          "color": "#ffa014",
+          "label": "Yellow P1 (as drawn in guide)",
+          "color": "#ff8414",
           "offset": 0
         },
         {
@@ -169,7 +260,26 @@
       "id": "monochrome-green",
       "name": "Monochrome green",
       "type": "monochrome",
-      "derived": true,
+      "derived": false,
+      "page": 63,
+      "corners": {
+        "tl": {
+          "label": "Green P2",
+          "color": "#0ad287"
+        },
+        "tr": {
+          "label": "Green P3",
+          "color": "#78fac8"
+        },
+        "bl": {
+          "label": "Green P1",
+          "color": "#007d55"
+        },
+        "br": {
+          "label": "Green P2",
+          "color": "#0ad287"
+        }
+      },
       "stops": [
         {
           "label": "Green P1",
@@ -189,10 +299,239 @@
       ]
     },
     {
+      "id": "monochrome-white-purple",
+      "name": "Monochrome purple + white",
+      "type": "monochrome-white",
+      "derived": false,
+      "page": 63,
+      "corners": {
+        "tl": {
+          "label": "Purple P2",
+          "color": "#a800a8"
+        },
+        "tr": {
+          "label": "White",
+          "color": "#ffffff"
+        },
+        "bl": {
+          "label": "Purple P1",
+          "color": "#6f006e"
+        },
+        "br": {
+          "label": "Purple P2",
+          "color": "#a800a8"
+        }
+      },
+      "stops": [
+        {
+          "label": "Purple P1",
+          "color": "#6f006e",
+          "offset": 0
+        },
+        {
+          "label": "Purple P2",
+          "color": "#a800a8",
+          "offset": 0.5
+        },
+        {
+          "label": "White",
+          "color": "#ffffff",
+          "offset": 1
+        }
+      ]
+    },
+    {
+      "id": "monochrome-white-red",
+      "name": "Monochrome red + white",
+      "type": "monochrome-white",
+      "derived": false,
+      "page": 63,
+      "corners": {
+        "tl": {
+          "label": "Red P2",
+          "color": "#ff465f"
+        },
+        "tr": {
+          "label": "White",
+          "color": "#ffffff"
+        },
+        "bl": {
+          "label": "Red P1",
+          "color": "#d72850"
+        },
+        "br": {
+          "label": "Red P2",
+          "color": "#ff465f"
+        }
+      },
+      "stops": [
+        {
+          "label": "Red P1",
+          "color": "#d72850",
+          "offset": 0
+        },
+        {
+          "label": "Red P2",
+          "color": "#ff465f",
+          "offset": 0.5
+        },
+        {
+          "label": "White",
+          "color": "#ffffff",
+          "offset": 1
+        }
+      ]
+    },
+    {
+      "id": "monochrome-white-yellow",
+      "name": "Monochrome yellow + white",
+      "type": "monochrome-white",
+      "derived": false,
+      "page": 63,
+      "corners": {
+        "tl": {
+          "label": "Yellow P2",
+          "color": "#ffb41e"
+        },
+        "tr": {
+          "label": "White",
+          "color": "#ffffff"
+        },
+        "bl": {
+          "label": "Yellow P1",
+          "color": "#ffa014"
+        },
+        "br": {
+          "label": "Yellow P2",
+          "color": "#ffb41e"
+        }
+      },
+      "stops": [
+        {
+          "label": "Yellow P1",
+          "color": "#ffa014",
+          "offset": 0
+        },
+        {
+          "label": "Yellow P2",
+          "color": "#ffb41e",
+          "offset": 0.5
+        },
+        {
+          "label": "White",
+          "color": "#ffffff",
+          "offset": 1
+        }
+      ]
+    },
+    {
+      "id": "monochrome-white-green",
+      "name": "Monochrome green + white",
+      "type": "monochrome-white",
+      "derived": false,
+      "page": 63,
+      "corners": {
+        "tl": {
+          "label": "Green P2",
+          "color": "#0ad287"
+        },
+        "tr": {
+          "label": "White",
+          "color": "#ffffff"
+        },
+        "bl": {
+          "label": "Green P1",
+          "color": "#007d55"
+        },
+        "br": {
+          "label": "Green P2",
+          "color": "#0ad287"
+        }
+      },
+      "stops": [
+        {
+          "label": "Green P1",
+          "color": "#007d55",
+          "offset": 0
+        },
+        {
+          "label": "Green P2",
+          "color": "#0ad287",
+          "offset": 0.5
+        },
+        {
+          "label": "White",
+          "color": "#ffffff",
+          "offset": 1
+        }
+      ]
+    },
+    {
+      "id": "monochrome-white-blue",
+      "name": "Monochrome blue + white",
+      "type": "monochrome-white",
+      "derived": false,
+      "page": 63,
+      "corners": {
+        "tl": {
+          "label": "Blue P2",
+          "color": "#0a7dff"
+        },
+        "tr": {
+          "label": "White",
+          "color": "#ffffff"
+        },
+        "bl": {
+          "label": "Blue P1",
+          "color": "#231edc"
+        },
+        "br": {
+          "label": "Blue P2",
+          "color": "#0a7dff"
+        }
+      },
+      "stops": [
+        {
+          "label": "Blue P1",
+          "color": "#231edc",
+          "offset": 0
+        },
+        {
+          "label": "Blue P2",
+          "color": "#0a7dff",
+          "offset": 0.5
+        },
+        {
+          "label": "White",
+          "color": "#ffffff",
+          "offset": 1
+        }
+      ]
+    },
+    {
       "id": "duotone-purple-red",
       "name": "Duotone purple-red",
       "type": "duotone",
-      "derived": true,
+      "derived": false,
+      "page": 63,
+      "corners": {
+        "tl": {
+          "label": "Purple P2",
+          "color": "#a800a8"
+        },
+        "tr": {
+          "label": "Red P3",
+          "color": "#ff9191"
+        },
+        "bl": {
+          "label": "Purple P1",
+          "color": "#6f006e"
+        },
+        "br": {
+          "label": "Purple P2",
+          "color": "#a800a8"
+        }
+      },
       "stops": [
         {
           "label": "Purple P1",
@@ -212,10 +551,573 @@
       ]
     },
     {
+      "id": "duotone-red-yellow",
+      "name": "Duotone red-yellow",
+      "type": "duotone",
+      "derived": false,
+      "page": 63,
+      "corners": {
+        "tl": {
+          "label": "Red P2",
+          "color": "#ff465f"
+        },
+        "tr": {
+          "label": "Yellow P3",
+          "color": "#ffdc78"
+        },
+        "bl": {
+          "label": "Red P1",
+          "color": "#d72850"
+        },
+        "br": {
+          "label": "Red P2",
+          "color": "#ff465f"
+        }
+      },
+      "stops": [
+        {
+          "label": "Red P1",
+          "color": "#d72850",
+          "offset": 0
+        },
+        {
+          "label": "Red P2",
+          "color": "#ff465f",
+          "offset": 0.5
+        },
+        {
+          "label": "Yellow P3",
+          "color": "#ffdc78",
+          "offset": 1
+        }
+      ]
+    },
+    {
+      "id": "duotone-yellow-green",
+      "name": "Duotone yellow-green",
+      "type": "duotone",
+      "derived": false,
+      "page": 63,
+      "corners": {
+        "tl": {
+          "label": "Yellow P2",
+          "color": "#ffb41e"
+        },
+        "tr": {
+          "label": "Green P3",
+          "color": "#78fac8"
+        },
+        "bl": {
+          "label": "Yellow P1 (as drawn in guide)",
+          "color": "#ff8414"
+        },
+        "br": {
+          "label": "Yellow P2",
+          "color": "#ffb41e"
+        }
+      },
+      "stops": [
+        {
+          "label": "Yellow P1 (as drawn in guide)",
+          "color": "#ff8414",
+          "offset": 0
+        },
+        {
+          "label": "Yellow P2",
+          "color": "#ffb41e",
+          "offset": 0.5
+        },
+        {
+          "label": "Green P3",
+          "color": "#78fac8",
+          "offset": 1
+        }
+      ]
+    },
+    {
+      "id": "duotone-green-blue",
+      "name": "Duotone green-blue",
+      "type": "duotone",
+      "derived": false,
+      "page": 63,
+      "corners": {
+        "tl": {
+          "label": "Green P2",
+          "color": "#0ad287"
+        },
+        "tr": {
+          "label": "Blue P3",
+          "color": "#5ae6ff"
+        },
+        "bl": {
+          "label": "Green P1",
+          "color": "#007d55"
+        },
+        "br": {
+          "label": "Green P2",
+          "color": "#0ad287"
+        }
+      },
+      "stops": [
+        {
+          "label": "Green P1",
+          "color": "#007d55",
+          "offset": 0
+        },
+        {
+          "label": "Green P2",
+          "color": "#0ad287",
+          "offset": 0.5
+        },
+        {
+          "label": "Blue P3",
+          "color": "#5ae6ff",
+          "offset": 1
+        }
+      ]
+    },
+    {
+      "id": "duotone-white-blue-purple",
+      "name": "Duotone blue-purple + white",
+      "type": "duotone-white",
+      "derived": false,
+      "page": 63,
+      "corners": {
+        "tl": {
+          "label": "Blue P2",
+          "color": "#0a7dff"
+        },
+        "tr": {
+          "label": "White",
+          "color": "#ffffff"
+        },
+        "bl": {
+          "label": "Blue P1",
+          "color": "#231edc"
+        },
+        "br": {
+          "label": "Purple P2",
+          "color": "#a800a8"
+        }
+      },
+      "stops": [
+        {
+          "label": "Blue P1",
+          "color": "#231edc",
+          "offset": 0
+        },
+        {
+          "label": "Blue P2 + Purple P2",
+          "color": "#593fd4",
+          "offset": 0.5
+        },
+        {
+          "label": "White",
+          "color": "#ffffff",
+          "offset": 1
+        }
+      ]
+    },
+    {
+      "id": "duotone-white-purple-red",
+      "name": "Duotone purple-red + white",
+      "type": "duotone-white",
+      "derived": false,
+      "page": 63,
+      "corners": {
+        "tl": {
+          "label": "Purple P2",
+          "color": "#a800a8"
+        },
+        "tr": {
+          "label": "White",
+          "color": "#ffffff"
+        },
+        "bl": {
+          "label": "Purple P1",
+          "color": "#6f006e"
+        },
+        "br": {
+          "label": "Red P2",
+          "color": "#ff465f"
+        }
+      },
+      "stops": [
+        {
+          "label": "Purple P1",
+          "color": "#6f006e",
+          "offset": 0
+        },
+        {
+          "label": "Purple P2 + Red P2",
+          "color": "#d42384",
+          "offset": 0.5
+        },
+        {
+          "label": "White",
+          "color": "#ffffff",
+          "offset": 1
+        }
+      ]
+    },
+    {
+      "id": "duotone-white-red-yellow",
+      "name": "Duotone red-yellow + white",
+      "type": "duotone-white",
+      "derived": false,
+      "page": 63,
+      "corners": {
+        "tl": {
+          "label": "Red P2",
+          "color": "#ff465f"
+        },
+        "tr": {
+          "label": "White",
+          "color": "#ffffff"
+        },
+        "bl": {
+          "label": "Red P1",
+          "color": "#d72850"
+        },
+        "br": {
+          "label": "Yellow P2",
+          "color": "#ffb41e"
+        }
+      },
+      "stops": [
+        {
+          "label": "Red P1",
+          "color": "#d72850",
+          "offset": 0
+        },
+        {
+          "label": "Red P2 + Yellow P2",
+          "color": "#ff7d3f",
+          "offset": 0.5
+        },
+        {
+          "label": "White",
+          "color": "#ffffff",
+          "offset": 1
+        }
+      ]
+    },
+    {
+      "id": "duotone-white-yellow-green",
+      "name": "Duotone yellow-green + white",
+      "type": "duotone-white",
+      "derived": false,
+      "page": 63,
+      "corners": {
+        "tl": {
+          "label": "Yellow P2",
+          "color": "#ffb41e"
+        },
+        "tr": {
+          "label": "White",
+          "color": "#ffffff"
+        },
+        "bl": {
+          "label": "Yellow P1",
+          "color": "#ffa014"
+        },
+        "br": {
+          "label": "Green P2",
+          "color": "#0ad287"
+        }
+      },
+      "stops": [
+        {
+          "label": "Yellow P1",
+          "color": "#ffa014",
+          "offset": 0
+        },
+        {
+          "label": "Yellow P2 + Green P2",
+          "color": "#85c353",
+          "offset": 0.5
+        },
+        {
+          "label": "White",
+          "color": "#ffffff",
+          "offset": 1
+        }
+      ]
+    },
+    {
+      "id": "duotone-white-green-blue",
+      "name": "Duotone green-blue + white",
+      "type": "duotone-white",
+      "derived": false,
+      "page": 63,
+      "corners": {
+        "tl": {
+          "label": "Green P2",
+          "color": "#0ad287"
+        },
+        "tr": {
+          "label": "White",
+          "color": "#ffffff"
+        },
+        "bl": {
+          "label": "Green P1",
+          "color": "#007d55"
+        },
+        "br": {
+          "label": "Blue P2",
+          "color": "#0a7dff"
+        }
+      },
+      "stops": [
+        {
+          "label": "Green P1",
+          "color": "#007d55",
+          "offset": 0
+        },
+        {
+          "label": "Green P2 + Blue P2",
+          "color": "#0aa8c3",
+          "offset": 0.5
+        },
+        {
+          "label": "White",
+          "color": "#ffffff",
+          "offset": 1
+        }
+      ]
+    },
+    {
+      "id": "three-colour-p1-p2-p3",
+      "name": "Purple-red-yellow P1 + P2 + P3",
+      "type": "three-colour",
+      "derived": false,
+      "page": 65,
+      "corners": {
+        "tl": {
+          "label": "Purple P2",
+          "color": "#a800a8"
+        },
+        "tr": {
+          "label": "Yellow P3",
+          "color": "#ffdc78"
+        },
+        "bl": {
+          "label": "Purple P1",
+          "color": "#6f006e"
+        },
+        "br": {
+          "label": "Red P2",
+          "color": "#ff465f"
+        }
+      },
+      "stops": [
+        {
+          "label": "Purple P1",
+          "color": "#6f006e",
+          "offset": 0
+        },
+        {
+          "label": "Purple P2 + Red P2",
+          "color": "#d42384",
+          "offset": 0.5
+        },
+        {
+          "label": "Yellow P3",
+          "color": "#ffdc78",
+          "offset": 1
+        }
+      ]
+    },
+    {
+      "id": "three-colour-p2-p2-p3",
+      "name": "Purple-red-yellow P2 + P2 + P3",
+      "type": "three-colour",
+      "derived": false,
+      "page": 65,
+      "corners": {
+        "tl": {
+          "label": "Purple P2",
+          "color": "#a800a8"
+        },
+        "tr": {
+          "label": "Yellow P3",
+          "color": "#ffdc78"
+        },
+        "bl": {
+          "label": "Purple P2",
+          "color": "#a800a8"
+        },
+        "br": {
+          "label": "Red P2",
+          "color": "#ff465f"
+        }
+      },
+      "stops": [
+        {
+          "label": "Purple P2",
+          "color": "#a800a8",
+          "offset": 0
+        },
+        {
+          "label": "Purple P2 + Red P2",
+          "color": "#d42384",
+          "offset": 0.5
+        },
+        {
+          "label": "Yellow P3",
+          "color": "#ffdc78",
+          "offset": 1
+        }
+      ]
+    },
+    {
+      "id": "three-colour-p3-purple-red-yellow",
+      "name": "Purple-red-yellow P3 only",
+      "type": "three-colour",
+      "derived": false,
+      "page": 66,
+      "corners": {
+        "tl": {
+          "label": "Purple P3",
+          "color": "#d7a5f5"
+        },
+        "tr": {
+          "label": "Yellow P3",
+          "color": "#ffdc78"
+        },
+        "bl": {
+          "label": "Purple P3",
+          "color": "#d7a5f5"
+        },
+        "br": {
+          "label": "Red P3",
+          "color": "#ff9191"
+        }
+      },
+      "stops": [
+        {
+          "label": "Purple P3",
+          "color": "#d7a5f5",
+          "offset": 0
+        },
+        {
+          "label": "Purple P3 + Red P3",
+          "color": "#eb9bc3",
+          "offset": 0.5
+        },
+        {
+          "label": "Yellow P3",
+          "color": "#ffdc78",
+          "offset": 1
+        }
+      ]
+    },
+    {
+      "id": "three-colour-p3-yellow-green-blue",
+      "name": "Yellow-green-blue P3 only",
+      "type": "three-colour",
+      "derived": false,
+      "page": 66,
+      "corners": {
+        "tl": {
+          "label": "Yellow P3",
+          "color": "#ffdc78"
+        },
+        "tr": {
+          "label": "Green P3",
+          "color": "#78fac8"
+        },
+        "bl": {
+          "label": "Yellow P3",
+          "color": "#ffdc78"
+        },
+        "br": {
+          "label": "Blue P3",
+          "color": "#5ae6ff"
+        }
+      },
+      "stops": [
+        {
+          "label": "Yellow P3",
+          "color": "#ffdc78",
+          "offset": 0
+        },
+        {
+          "label": "Yellow P3 + Blue P3",
+          "color": "#ade1bc",
+          "offset": 0.5
+        },
+        {
+          "label": "Green P3",
+          "color": "#78fac8",
+          "offset": 1
+        }
+      ]
+    },
+    {
+      "id": "monochrome-orange",
+      "name": "Monochrome orange",
+      "type": "derived-monochrome",
+      "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Orange P2",
+          "color": "#ff8600"
+        },
+        "tr": {
+          "label": "Orange P3",
+          "color": "#ffca8f"
+        },
+        "bl": {
+          "label": "Orange P1",
+          "color": "#ff6100"
+        },
+        "br": {
+          "label": "Orange P2",
+          "color": "#ff8600"
+        }
+      },
+      "stops": [
+        {
+          "label": "Orange P1",
+          "color": "#ff6100",
+          "offset": 0
+        },
+        {
+          "label": "Orange P2",
+          "color": "#ff8600",
+          "offset": 0.5
+        },
+        {
+          "label": "Orange P3",
+          "color": "#ffca8f",
+          "offset": 1
+        }
+      ]
+    },
+    {
       "id": "duotone-purple-blue",
       "name": "Duotone purple-blue",
-      "type": "duotone",
+      "type": "derived-duotone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Purple P2",
+          "color": "#a800a8"
+        },
+        "tr": {
+          "label": "Blue P3",
+          "color": "#5ae6ff"
+        },
+        "bl": {
+          "label": "Purple P1",
+          "color": "#6f006e"
+        },
+        "br": {
+          "label": "Purple P2",
+          "color": "#a800a8"
+        }
+      },
       "stops": [
         {
           "label": "Purple P1",
@@ -237,8 +1139,26 @@
     {
       "id": "duotone-red-orange",
       "name": "Duotone red-orange",
-      "type": "duotone",
+      "type": "derived-duotone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Red P2",
+          "color": "#ff465f"
+        },
+        "tr": {
+          "label": "Orange P3",
+          "color": "#ffca8f"
+        },
+        "bl": {
+          "label": "Red P1",
+          "color": "#d72850"
+        },
+        "br": {
+          "label": "Red P2",
+          "color": "#ff465f"
+        }
+      },
       "stops": [
         {
           "label": "Red P1",
@@ -260,8 +1180,26 @@
     {
       "id": "duotone-red-purple",
       "name": "Duotone red-purple",
-      "type": "duotone",
+      "type": "derived-duotone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Red P2",
+          "color": "#ff465f"
+        },
+        "tr": {
+          "label": "Purple P3",
+          "color": "#d7a5f5"
+        },
+        "bl": {
+          "label": "Red P1",
+          "color": "#d72850"
+        },
+        "br": {
+          "label": "Red P2",
+          "color": "#ff465f"
+        }
+      },
       "stops": [
         {
           "label": "Red P1",
@@ -283,8 +1221,26 @@
     {
       "id": "duotone-orange-yellow",
       "name": "Duotone orange-yellow",
-      "type": "duotone",
+      "type": "derived-duotone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Orange P2",
+          "color": "#ff8600"
+        },
+        "tr": {
+          "label": "Yellow P3",
+          "color": "#ffdc78"
+        },
+        "bl": {
+          "label": "Orange P1",
+          "color": "#ff6100"
+        },
+        "br": {
+          "label": "Orange P2",
+          "color": "#ff8600"
+        }
+      },
       "stops": [
         {
           "label": "Orange P1",
@@ -306,8 +1262,26 @@
     {
       "id": "duotone-orange-red",
       "name": "Duotone orange-red",
-      "type": "duotone",
+      "type": "derived-duotone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Orange P2",
+          "color": "#ff8600"
+        },
+        "tr": {
+          "label": "Red P3",
+          "color": "#ff9191"
+        },
+        "bl": {
+          "label": "Orange P1",
+          "color": "#ff6100"
+        },
+        "br": {
+          "label": "Orange P2",
+          "color": "#ff8600"
+        }
+      },
       "stops": [
         {
           "label": "Orange P1",
@@ -327,33 +1301,28 @@
       ]
     },
     {
-      "id": "duotone-yellow-green",
-      "name": "Duotone yellow-green",
-      "type": "duotone",
-      "derived": true,
-      "stops": [
-        {
-          "label": "Yellow P1",
-          "color": "#ffa014",
-          "offset": 0
-        },
-        {
-          "label": "Yellow P2",
-          "color": "#ffb41e",
-          "offset": 0.5
-        },
-        {
-          "label": "Green P3",
-          "color": "#78fac8",
-          "offset": 1
-        }
-      ]
-    },
-    {
       "id": "duotone-yellow-orange",
       "name": "Duotone yellow-orange",
-      "type": "duotone",
+      "type": "derived-duotone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Yellow P2",
+          "color": "#ffb41e"
+        },
+        "tr": {
+          "label": "Orange P3",
+          "color": "#ffca8f"
+        },
+        "bl": {
+          "label": "Yellow P1",
+          "color": "#ffa014"
+        },
+        "br": {
+          "label": "Yellow P2",
+          "color": "#ffb41e"
+        }
+      },
       "stops": [
         {
           "label": "Yellow P1",
@@ -373,33 +1342,28 @@
       ]
     },
     {
-      "id": "duotone-green-blue",
-      "name": "Duotone green-blue",
-      "type": "duotone",
-      "derived": true,
-      "stops": [
-        {
-          "label": "Green P1",
-          "color": "#007d55",
-          "offset": 0
-        },
-        {
-          "label": "Green P2",
-          "color": "#0ad287",
-          "offset": 0.5
-        },
-        {
-          "label": "Blue P3",
-          "color": "#5ae6ff",
-          "offset": 1
-        }
-      ]
-    },
-    {
       "id": "duotone-green-yellow",
       "name": "Duotone green-yellow",
-      "type": "duotone",
+      "type": "derived-duotone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Green P2",
+          "color": "#0ad287"
+        },
+        "tr": {
+          "label": "Yellow P3",
+          "color": "#ffdc78"
+        },
+        "bl": {
+          "label": "Green P1",
+          "color": "#007d55"
+        },
+        "br": {
+          "label": "Green P2",
+          "color": "#0ad287"
+        }
+      },
       "stops": [
         {
           "label": "Green P1",
@@ -421,8 +1385,26 @@
     {
       "id": "tritone-blue-purple-red",
       "name": "Tritone blue-purple-red",
-      "type": "tritone",
+      "type": "derived-tritone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Blue P2",
+          "color": "#0a7dff"
+        },
+        "tr": {
+          "label": "Red P3",
+          "color": "#ff9191"
+        },
+        "bl": {
+          "label": "Blue P1",
+          "color": "#231edc"
+        },
+        "br": {
+          "label": "Purple P2",
+          "color": "#a800a8"
+        }
+      },
       "stops": [
         {
           "label": "Blue P1",
@@ -444,8 +1426,26 @@
     {
       "id": "tritone-blue-green-yellow",
       "name": "Tritone blue-green-yellow",
-      "type": "tritone",
+      "type": "derived-tritone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Blue P2",
+          "color": "#0a7dff"
+        },
+        "tr": {
+          "label": "Yellow P3",
+          "color": "#ffdc78"
+        },
+        "bl": {
+          "label": "Blue P1",
+          "color": "#231edc"
+        },
+        "br": {
+          "label": "Green P2",
+          "color": "#0ad287"
+        }
+      },
       "stops": [
         {
           "label": "Blue P1",
@@ -467,8 +1467,26 @@
     {
       "id": "tritone-purple-red-orange",
       "name": "Tritone purple-red-orange",
-      "type": "tritone",
+      "type": "derived-tritone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Purple P2",
+          "color": "#a800a8"
+        },
+        "tr": {
+          "label": "Orange P3",
+          "color": "#ffca8f"
+        },
+        "bl": {
+          "label": "Purple P1",
+          "color": "#6f006e"
+        },
+        "br": {
+          "label": "Red P2",
+          "color": "#ff465f"
+        }
+      },
       "stops": [
         {
           "label": "Purple P1",
@@ -490,8 +1508,26 @@
     {
       "id": "tritone-purple-blue-green",
       "name": "Tritone purple-blue-green",
-      "type": "tritone",
+      "type": "derived-tritone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Purple P2",
+          "color": "#a800a8"
+        },
+        "tr": {
+          "label": "Green P3",
+          "color": "#78fac8"
+        },
+        "bl": {
+          "label": "Purple P1",
+          "color": "#6f006e"
+        },
+        "br": {
+          "label": "Blue P2",
+          "color": "#0a7dff"
+        }
+      },
       "stops": [
         {
           "label": "Purple P1",
@@ -513,8 +1549,26 @@
     {
       "id": "tritone-red-orange-yellow",
       "name": "Tritone red-orange-yellow",
-      "type": "tritone",
+      "type": "derived-tritone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Red P2",
+          "color": "#ff465f"
+        },
+        "tr": {
+          "label": "Yellow P3",
+          "color": "#ffdc78"
+        },
+        "bl": {
+          "label": "Red P1",
+          "color": "#d72850"
+        },
+        "br": {
+          "label": "Orange P2",
+          "color": "#ff8600"
+        }
+      },
       "stops": [
         {
           "label": "Red P1",
@@ -536,8 +1590,26 @@
     {
       "id": "tritone-red-purple-blue",
       "name": "Tritone red-purple-blue",
-      "type": "tritone",
+      "type": "derived-tritone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Red P2",
+          "color": "#ff465f"
+        },
+        "tr": {
+          "label": "Blue P3",
+          "color": "#5ae6ff"
+        },
+        "bl": {
+          "label": "Red P1",
+          "color": "#d72850"
+        },
+        "br": {
+          "label": "Purple P2",
+          "color": "#a800a8"
+        }
+      },
       "stops": [
         {
           "label": "Red P1",
@@ -559,8 +1631,26 @@
     {
       "id": "tritone-orange-yellow-green",
       "name": "Tritone orange-yellow-green",
-      "type": "tritone",
+      "type": "derived-tritone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Orange P2",
+          "color": "#ff8600"
+        },
+        "tr": {
+          "label": "Green P3",
+          "color": "#78fac8"
+        },
+        "bl": {
+          "label": "Orange P1",
+          "color": "#ff6100"
+        },
+        "br": {
+          "label": "Yellow P2",
+          "color": "#ffb41e"
+        }
+      },
       "stops": [
         {
           "label": "Orange P1",
@@ -582,8 +1672,26 @@
     {
       "id": "tritone-orange-red-purple",
       "name": "Tritone orange-red-purple",
-      "type": "tritone",
+      "type": "derived-tritone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Orange P2",
+          "color": "#ff8600"
+        },
+        "tr": {
+          "label": "Purple P3",
+          "color": "#d7a5f5"
+        },
+        "bl": {
+          "label": "Orange P1",
+          "color": "#ff6100"
+        },
+        "br": {
+          "label": "Red P2",
+          "color": "#ff465f"
+        }
+      },
       "stops": [
         {
           "label": "Orange P1",
@@ -605,8 +1713,26 @@
     {
       "id": "tritone-yellow-green-blue",
       "name": "Tritone yellow-green-blue",
-      "type": "tritone",
+      "type": "derived-tritone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Yellow P2",
+          "color": "#ffb41e"
+        },
+        "tr": {
+          "label": "Blue P3",
+          "color": "#5ae6ff"
+        },
+        "bl": {
+          "label": "Yellow P1",
+          "color": "#ffa014"
+        },
+        "br": {
+          "label": "Green P2",
+          "color": "#0ad287"
+        }
+      },
       "stops": [
         {
           "label": "Yellow P1",
@@ -628,8 +1754,26 @@
     {
       "id": "tritone-yellow-orange-red",
       "name": "Tritone yellow-orange-red",
-      "type": "tritone",
+      "type": "derived-tritone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Yellow P2",
+          "color": "#ffb41e"
+        },
+        "tr": {
+          "label": "Red P3",
+          "color": "#ff9191"
+        },
+        "bl": {
+          "label": "Yellow P1",
+          "color": "#ffa014"
+        },
+        "br": {
+          "label": "Orange P2",
+          "color": "#ff8600"
+        }
+      },
       "stops": [
         {
           "label": "Yellow P1",
@@ -651,8 +1795,26 @@
     {
       "id": "tritone-green-blue-purple",
       "name": "Tritone green-blue-purple",
-      "type": "tritone",
+      "type": "derived-tritone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Green P2",
+          "color": "#0ad287"
+        },
+        "tr": {
+          "label": "Purple P3",
+          "color": "#d7a5f5"
+        },
+        "bl": {
+          "label": "Green P1",
+          "color": "#007d55"
+        },
+        "br": {
+          "label": "Blue P2",
+          "color": "#0a7dff"
+        }
+      },
       "stops": [
         {
           "label": "Green P1",
@@ -674,8 +1836,26 @@
     {
       "id": "tritone-green-yellow-orange",
       "name": "Tritone green-yellow-orange",
-      "type": "tritone",
+      "type": "derived-tritone",
       "derived": true,
+      "corners": {
+        "tl": {
+          "label": "Green P2",
+          "color": "#0ad287"
+        },
+        "tr": {
+          "label": "Orange P3",
+          "color": "#ffca8f"
+        },
+        "bl": {
+          "label": "Green P1",
+          "color": "#007d55"
+        },
+        "br": {
+          "label": "Yellow P2",
+          "color": "#ffb41e"
+        }
+      },
       "stops": [
         {
           "label": "Green P1",
