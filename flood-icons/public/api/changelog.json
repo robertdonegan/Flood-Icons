@@ -1,6 +1,27 @@
 {
-  "generated": "2026-12-02T14:11:49.321Z",
+  "generated": "2026-12-02T14:35:41.063Z",
   "entries": [
+    {
+      "commit": "caa0881",
+      "date": "2026-12-02T14:15:33Z",
+      "message": "updated category icons",
+      "changes": [
+        {
+          "type": "modified",
+          "style": "product",
+          "id": "data",
+          "name": "Data",
+          "category": null
+        },
+        {
+          "type": "modified",
+          "style": "product",
+          "id": "model",
+          "name": "Model",
+          "category": null
+        }
+      ]
+    },
     {
       "commit": "e7047bc",
       "date": "2026-12-02T13:31:14Z",
