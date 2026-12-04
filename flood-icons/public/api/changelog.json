@@ -1,6 +1,20 @@
 {
-  "generated": "2026-12-02T16:23:00.290Z",
+  "generated": "2026-12-04T00:34:02.854Z",
   "entries": [
+    {
+      "commit": "7dd40f6",
+      "date": "2026-12-02T16:55:26Z",
+      "message": "update to icons",
+      "changes": [
+        {
+          "type": "added",
+          "style": "product",
+          "id": "simulation",
+          "name": "Simulation",
+          "category": null
+        }
+      ]
+    },
     {
       "commit": "cd01c58",
       "date": "2026-12-02T14:35:48Z",
