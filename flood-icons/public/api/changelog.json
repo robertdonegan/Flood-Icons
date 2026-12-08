@@ -1,6 +1,20 @@
 {
-  "generated": "2026-12-08T15:45:58.688Z",
+  "generated": "2026-12-08T17:03:41.637Z",
   "entries": [
+    {
+      "commit": "c3f8a08",
+      "date": "2026-12-08T15:46:06Z",
+      "message": "Added no map icon",
+      "changes": [
+        {
+          "type": "added",
+          "style": "mono",
+          "id": "no-map",
+          "name": "No Map",
+          "category": "World"
+        }
+      ]
+    },
     {
       "commit": "6cd5bce",
       "date": "2026-12-06T16:56:01Z",
