@@ -1,6 +1,20 @@
 {
-  "generated": "2026-12-06T16:54:38.595Z",
+  "generated": "2026-12-08T15:45:58.688Z",
   "entries": [
+    {
+      "commit": "6cd5bce",
+      "date": "2026-12-06T16:56:01Z",
+      "message": "Cursor AI icon added",
+      "changes": [
+        {
+          "type": "added",
+          "style": "mono",
+          "id": "cursor-ai",
+          "name": "Cursor Ai",
+          "category": "Gui"
+        }
+      ]
+    },
     {
       "commit": "7dd40f6",
       "date": "2026-12-02T16:55:26Z",
