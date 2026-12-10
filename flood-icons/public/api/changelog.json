@@ -1,6 +1,41 @@
 {
-  "generated": "2026-12-10T09:55:30.256Z",
+  "generated": "2026-12-10T11:27:05.752Z",
   "entries": [
+    {
+      "commit": "09af7f6",
+      "date": "2026-12-10T09:56:43Z",
+      "message": "update to compare and review icons",
+      "changes": [
+        {
+          "type": "removed",
+          "style": "mono",
+          "id": "compare",
+          "name": "Compare",
+          "category": "Files"
+        },
+        {
+          "type": "added",
+          "style": "mono",
+          "id": "model-compare",
+          "name": "Model Compare",
+          "category": "Files"
+        },
+        {
+          "type": "added",
+          "style": "mono",
+          "id": "model-review",
+          "name": "Model Review",
+          "category": "Files"
+        },
+        {
+          "type": "removed",
+          "style": "mono",
+          "id": "review",
+          "name": "Review",
+          "category": "Files"
+        }
+      ]
+    },
     {
       "commit": "0667a9f",
       "date": "2026-12-10T09:42:00Z",
