@@ -1,6 +1,20 @@
 {
-  "generated": "2026-12-08T17:03:41.637Z",
+  "generated": "2026-12-10T09:41:04.318Z",
   "entries": [
+    {
+      "commit": "c63e538",
+      "date": "2026-12-08T17:05:48Z",
+      "message": "open hand icon for pan added",
+      "changes": [
+        {
+          "type": "added",
+          "style": "mono",
+          "id": "open-hand",
+          "name": "Open Hand",
+          "category": "Gui"
+        }
+      ]
+    },
     {
       "commit": "c3f8a08",
       "date": "2026-12-08T15:46:06Z",
